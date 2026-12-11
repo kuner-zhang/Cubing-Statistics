@@ -11,8 +11,10 @@ Anything you haven't implemented yet shows up as a grey TODO box.
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
 
 from cubing_stats import charts, cube, stats
@@ -37,6 +39,39 @@ def todo(fn, *args, **kwargs):
     except Exception as e:  # noqa: BLE001 - show your bugs in the page
         st.exception(e)
     return None
+
+
+STRIPE = "background-color: rgba(128, 128, 128, 0.12)"  # alternate-row shade
+
+
+def fmt_time(v):
+    """seconds -> '9.631'; inf -> 'DNF'; None/NaN -> blank."""
+    if v is None or pd.isna(v):
+        return ""
+    if v == math.inf:
+        return "DNF"
+    return f"{v:.3f}"
+
+
+def styled_table(df, by_number):
+    """Display formatting for the solve table. The underlying numbers stay
+    numeric, so clicking a column header still sorts by value.
+      * every other row shaded so adjacent rows are easy to tell apart
+        (the shade belongs to the row, so it moves with it when you sort)
+      * float columns: 3 decimals, inf -> 'DNF'
+      * Time column: '+' after +2 solves
+    """
+    def row_style(row):
+        pos = df.index.get_loc(row.name)
+        return [STRIPE if pos % 2 else ""] * len(row)
+
+    floats = list(df.select_dtypes("number").columns.drop("#", errors="ignore"))
+    sty = df.style.apply(row_style, axis=1).format(fmt_time, subset=floats)
+    if "Time" in df.columns:
+        plus2 = [i for i, n in df["#"].items() if by_number[int(n)].is_plus2]
+        if plus2:
+            sty = sty.format(lambda v: fmt_time(v) + "+", subset=pd.IndexSlice[plus2, "Time"])
+    return sty
 
 
 def show_picture(pic):
@@ -141,7 +176,7 @@ def render_view(solves: list[Solve], key: str):
     picked_table: list[int] = []
     table = todo(stats.solves_table, solves)
     if table is not None:
-        tevent = st.dataframe(table, key=f"{key}_table", on_select="rerun",
+        tevent = st.dataframe(styled_table(table, by_number), key=f"{key}_table", on_select="rerun",
                               selection_mode="multi-row", hide_index=True,
                               width="stretch", height=350)
         rows = tevent.selection.rows if tevent else []

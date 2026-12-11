@@ -37,15 +37,22 @@ AVERAGE_SIZES = [5, 12, 25, 50, 100, 200, 500, 1000]
 def average_of(solves: list[Solve]) -> float:
     """Trimmed average (in seconds) of exactly these solves, WCA style.
     Return math.inf for a DNF average."""
-    # >>> YOUR CODE HERE
-    raise NotImplementedError("stats.average_of")
+    times = sorted(s.final_ms for s in solves)        # DNFs (inf) end up last
+    n = len(times)
+    if n == 0:
+        return math.inf
+    trim = math.ceil(n * 0.05) if n >= 3 else 0       # ao5/ao12 -> 1 each side
+    kept = times[trim:n - trim]
+    if math.inf in kept:                              # more DNFs than were dropped
+        return math.inf
+    return sum(kept) / len(kept) / 1000
 
 
 def rolling_average(solves: list[Solve], n: int) -> list[float | None]:
     """aoN ending at every solve. Same length as `solves`; the first n-1
     entries are None (not enough solves yet). Used for the ao5/ao12 lines."""
-    # >>> YOUR CODE HERE
-    raise NotImplementedError("stats.rolling_average")
+    return [None if i + 1 < n else average_of(solves[i + 1 - n:i + 1])
+            for i in range(len(solves))]
 
 
 def best_average(solves: list[Solve], n: int) -> tuple[float, int] | None:
@@ -76,19 +83,24 @@ def solves_table(solves: list[Solve]) -> pd.DataFrame:
     """The sortable solve list. Streamlit lets you sort by clicking a column
     header, so you just return a DataFrame.
 
-    STARTER VERSION (works already) - extend it! Ideas: ao5 / ao12 columns,
-    'PB?' flag, time since previous solve, rank.
+    STARTER VERSION (works already) - extend it! Ideas: 'PB?' flag,
+    time since previous solve, rank.
     Keep a column called '#' holding solve.number - the app uses it to know
     which rows you ticked.
+
+    Keep time columns as numbers in seconds (math.inf = DNF, None = blank) so
+    sorting works; the app formats them (3 decimals, '+' on +2 solves in the
+    Time column, 'DNF' for inf).
     """
     # >>> YOUR CODE HERE (extend the starter below)
     return pd.DataFrame(
         {
             "#": [s.number for s in solves],
-            "Time": [None if s.is_dnf else s.seconds for s in solves],
-            "Penalty": ["DNF" if s.is_dnf else "+2" if s.is_plus2 else "" for s in solves],
-            "Date": [s.date for s in solves],
+            "Time": [s.seconds for s in solves],
+            "ao5": rolling_average(solves, 5),
+            "ao12": rolling_average(solves, 12),
             "Scramble": [s.scramble for s in solves],
+            "Date": [s.date for s in solves],
             "Comment": [s.comment for s in solves],
         }
     )

@@ -22,7 +22,7 @@ It opens in your browser at http://localhost:8501. It loads `sample_data/sample.
 | `cubing_stats/parser.py` | ✅ done | Reads the csTimer JSON into `Session` and `Solve` objects |
 | `cubing_stats/selection.py` | ✅ done | Turns `"1-32, 40, 45-50"` into solve numbers |
 | `app.py` | ✅ done | Page layout, upload, session picker, tabs, selection, click handling |
-| `cubing_stats/stats.py` | 🛠️ **you** | All the numbers |
+| `cubing_stats/stats.py` | 🛠️ **you** | All the numbers (`average_of` + `rolling_average` already done) |
 | `cubing_stats/charts.py` | 🛠️ **you** | Time graph and histogram (Plotly figures) |
 | `cubing_stats/cube.py` | 🛠️ **you** | Applying a scramble and drawing the cube |
 
@@ -41,8 +41,8 @@ Find them all with `grep -rn "YOUR CODE HERE" cubing_stats` (or Ctrl+Shift+F in 
 |---|---|
 | `stats.summary(solves)` → `dict` | Row of metric tiles at the top of each tab, and again for the current selection |
 | `stats.best_averages_table(solves)` → `DataFrame` | "Best averages" table (ao5, ao12, ao25, …) |
-| `stats.average_of(solves)` → `float` | Helper: one WCA-trimmed average |
-| `stats.rolling_average(solves, n)` → `list` | Helper: the aoN at every solve, for the graph lines |
+| `stats.average_of(solves)` → `float` | ✅ done: one WCA-trimmed average (DNF = `inf`) |
+| `stats.rolling_average(solves, n)` → `list` | ✅ done: the aoN at every solve (ao5/ao12 table columns, and use it for graph lines) |
 | `stats.best_average(solves, n)` → `(avg, start#)` | Helper for the best averages table |
 | `stats.solves_table(solves)` → `DataFrame` | Sortable solve list (a basic version already works, so extend it) |
 | `stats.solve_details(solve, solves)` → `dict` | Extra lines in the "Solve details" panel |
@@ -50,7 +50,7 @@ Find them all with `grep -rn "YOUR CODE HERE" cubing_stats` (or Ctrl+Shift+F in 
 | `charts.histogram(solves, bin_width)` → `go.Figure` | Histogram. Bucket width comes from the sidebar slider |
 | `cube.draw_scramble(scramble)` → SVG string or matplotlib Figure | Cube picture in "Solve details" |
 
-A suggested order is `average_of` → `rolling_average` → `best_average` → `summary` → `best_averages_table` → `time_graph` → `histogram` → `solve_details` → cube.
+A suggested order is `best_average` → `summary` → `best_averages_table` → `time_graph` → `histogram` → `solve_details` → cube.
 
 ## The data you get
 
