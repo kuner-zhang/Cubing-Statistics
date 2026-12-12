@@ -78,7 +78,8 @@ def show_picture(pic):
     if pic is None:
         return
     if isinstance(pic, str):
-        st.html(pic)
+        # st.image, not st.html: st.html's sanitiser strips out <svg> drawings
+        st.image(pic)
     else:  # matplotlib figure
         st.pyplot(pic)
 
@@ -176,6 +177,8 @@ def render_view(solves: list[Solve], key: str):
     picked_table: list[int] = []
     table = todo(stats.solves_table, solves)
     if table is not None:
+        # newest solve at the top (averages were already worked out oldest-first)
+        table = table.iloc[::-1].reset_index(drop=True)
         tevent = st.dataframe(styled_table(table, by_number), key=f"{key}_table", on_select="rerun",
                               selection_mode="multi-row", hide_index=True,
                               width="stretch", height=350)

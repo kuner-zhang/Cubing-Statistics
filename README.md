@@ -24,7 +24,7 @@ It opens in your browser at http://localhost:8501. It loads `sample_data/sample.
 | `app.py` | ✅ done | Page layout, upload, session picker, tabs, selection, click handling |
 | `cubing_stats/stats.py` | 🛠️ **you** | All the numbers (`average_of` + `rolling_average` already done) |
 | `cubing_stats/charts.py` | 🛠️ **you** | Time graph and histogram (Plotly figures) |
-| `cubing_stats/cube.py` | 🛠️ **you** | Applying a scramble and drawing the cube |
+| `cubing_stats/cube.py` | ✅ done | Applies a scramble and draws the cube net (3x3: face, wide, slice moves and rotations) |
 
 Every place for your code is marked with:
 
@@ -48,9 +48,9 @@ Find them all with `grep -rn "YOUR CODE HERE" cubing_stats` (or Ctrl+Shift+F in 
 | `stats.solve_details(solve, solves)` → `dict` | Extra lines in the "Solve details" panel |
 | `charts.time_graph(solves, averages, show_pb)` → `go.Figure` | Main graph. **Trace 0 must be the single solves with x = solve number** so clicking and selecting work |
 | `charts.histogram(solves, bin_width)` → `go.Figure` | Histogram. Bucket width comes from the sidebar slider |
-| `cube.draw_scramble(scramble)` → SVG string or matplotlib Figure | Cube picture in "Solve details" |
+| `cube.draw_scramble(scramble)` → SVG string | ✅ done: cube net in "Solve details" |
 
-A suggested order is `best_average` → `summary` → `best_averages_table` → `time_graph` → `histogram` → `solve_details` → cube.
+A suggested order is `best_average` → `summary` → `best_averages_table` → `time_graph` → `histogram` → `solve_details`.
 
 ## The data you get
 
